@@ -1,0 +1,33 @@
+name: Sync Docs to Confluence
+
+on:
+  workflow_dispatch:
+    inputs:
+      page_title:
+        description: "Titulo de pagina destino en Confluence"
+        required: true
+        type: string
+      markdown_path:
+        description: "Ruta del markdown a publicar"
+        required: true
+        default: "README.md"
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Publish to Confluence
+        env:
+          CONFLUENCE_BASE_URL: ${{ secrets.CONFLUENCE_BASE_URL }}
+          CONFLUENCE_SPACE_KEY: ${{ secrets.CONFLUENCE_SPACE_KEY }}
+          CONFLUENCE_PARENT_PAGE_ID: ${{ secrets.CONFLUENCE_PARENT_PAGE_ID }}
+          CONFLUENCE_USER_EMAIL: ${{ secrets.CONFLUENCE_USER_EMAIL }}
+          CONFLUENCE_API_TOKEN: ${{ secrets.CONFLUENCE_API_TOKEN }}
+        run: ./scripts/publish-confluence.sh "${{ inputs.page_title }}" "${{ inputs.markdown_path }}"

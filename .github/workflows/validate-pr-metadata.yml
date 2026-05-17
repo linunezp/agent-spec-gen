@@ -1,0 +1,40 @@
+name: Validate PR Metadata
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  validate-pr-template:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate required PR sections
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = (context.payload.pull_request.body || "").toLowerCase();
+            const requiredHeaders = [
+              "## contexto",
+              "## cambios principales",
+              "## calidad",
+              "## seguridad (owasp)",
+              "## release note",
+              "## rollback"
+            ];
+
+            const missing = requiredHeaders.filter((header) => !body.includes(header));
+
+            if (missing.length > 0) {
+              core.setFailed(`Faltan secciones obligatorias en el PR: ${missing.join(", ")}`);
+              return;
+            }
+
+            const releaseSection = body.split("## release note")[1] || "";
+            const nextHeaderIndex = releaseSection.indexOf("## ");
+            const releaseContent = (nextHeaderIndex >= 0 ? releaseSection.slice(0, nextHeaderIndex) : releaseSection)
+              .replace(/<!--.*?-->/gs, "")
+              .trim();
+
+            if (!releaseContent || releaseContent.length < 15) {
+              core.setFailed("La seccion 'Release Note' esta vacia o es demasiado corta.");
+            }

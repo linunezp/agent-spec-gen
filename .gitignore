@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# OpenCode state (local, no commit)
+.opencode/state.json
+.opencode/repo-map.md
+.opencode/repo-map.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
